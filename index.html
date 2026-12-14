@@ -106,11 +106,15 @@
 
   <div class="panel" id="p-draw">
     <h3>Who am I gifting?</h3>
-    <div class="sub">Select your name and enter your personal PIN. Only YOUR assignment is shown — nobody else can open yours without your PIN.</div>
+    <div class="sub" id="drawSub">Enter your personal PIN to see who you are gifting. Only YOUR assignment is shown — nobody else can open yours without your PIN.</div>
     <div id="drawStatus"></div>
     <div id="drawFlow">
-      <div class="grid2">
+      <div class="grid2" id="nameSelectBox">
         <div><label>Your name</label><select id="rvWho" onchange="pinStep()"></select></div>
+      </div>
+      <div id="personalNameBox" style="display:none">
+        <label>You are</label>
+        <div style="font-size:1.25rem;font-weight:800;color:var(--gold);padding:4px 0 2px;" id="personalName"></div>
       </div>
       <div class="pinrow" id="pinBox" style="display:none">
         <label id="pinLabel">Personal PIN</label>
@@ -171,6 +175,16 @@ const save = () => { localStorage.setItem('ss_people', JSON.stringify(people));
 const esc = s => String(s==null?'':s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split(String.fromCharCode(34)).join('&quot;');
 const avColor = i => COLORS[i % COLORS.length];
 const hash = s => { let h=5381; for (let i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))>>>0; } return 'h'+h.toString(36); };
+
+function getMyKey(){
+  const p = new URLSearchParams(location.search).get('me');
+  if (!p) return null;
+  const dec = decodeURIComponent(p).trim().toLowerCase();
+  const m = people.find(x => (x.email||'').toLowerCase() === dec);
+  if (m) return key(m);
+  const m2 = people.find(x => x.name.toLowerCase() === dec);
+  return m2 ? key(m2) : null;
+}
 
 const sn = document.getElementById('snow');
 for (let i=0;i<40;i++){ const f=document.createElement('i'); f.textContent='*';
@@ -300,7 +314,7 @@ function runDraw(redo){
 }
 
 function pinStep(){
-  const k = document.getElementById('rvWho').value;
+  const k = getMyKey() || document.getElementById('rvWho').value;
   const box = document.getElementById('pinBox');
   const lbl = document.getElementById('pinLabel');
   const btn = document.getElementById('pinBtn');
@@ -316,7 +330,7 @@ function pinStep(){
   box.style.display = 'block';
 }
 function reveal(){
-  const k = document.getElementById('rvWho').value;
+  const k = getMyKey() || document.getElementById('rvWho').value;
   const pin = document.getElementById('rvPin').value.trim();
   const out = document.getElementById('rvOut');
   if (!k) return alert('Pick your name first');
@@ -367,6 +381,20 @@ function renderOrg(){
 }
 
 renderTeam(); renderWish(); renderOrg();
+
+(function(){
+  const mk = getMyKey();
+  if (!mk) return;
+  const me = people.find(x => key(x) === mk);
+  if (!me){ return; }
+  document.getElementById('nameSelectBox').style.display = 'none';
+  document.getElementById('personalNameBox').style.display = 'block';
+  document.getElementById('personalName').textContent = me.name;
+  document.getElementById('wlWho').value = mk;
+  renderWish();
+  document.getElementById('drawSub').textContent = 'Welcome ' + me.name + '! Enter your personal PIN to see who you are gifting. Only YOUR assignment is shown.';
+  if (typeof pinStep === 'function') pinStep();
+})();
 </script>
 </body>
 </html>
