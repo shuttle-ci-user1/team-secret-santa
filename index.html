@@ -67,6 +67,7 @@
   h3{margin-bottom:4px}
   .sub{color:var(--mut);font-size:.85rem;margin-bottom:6px}
   .pinrow{max-width:320px;margin:6px auto 0}
+  .adminbanner{background:rgba(232,80,58,.12);border:1px solid rgba(232,80,58,.4);color:#ffb3a7;border-radius:10px;padding:10px 14px;font-size:.85rem;margin-top:10px;text-align:center}
 </style>
 </head>
 <body>
@@ -86,9 +87,13 @@
 
   <div class="panel active" id="p-wish">
     <h3>My wishlist</h3>
-    <div class="sub">Pick your name, then add gifts you would love. Budget is Rs 500 per person.</div>
-    <div class="grid2">
+    <div class="sub" id="wishSub">Pick your name, then add gifts you would love. Budget is Rs 500 per person.</div>
+    <div class="grid2" id="wishSelectBox">
       <div><label>Who are you?</label><select id="wlWho" onchange="renderWish()"></select></div>
+    </div>
+    <div id="personalNameBox" style="display:none">
+      <label>You are</label>
+      <div style="font-size:1.25rem;font-weight:800;color:var(--gold);padding:4px 0 2px;" id="personalName"></div>
     </div>
     <div id="wlForm">
       <div class="grid2 mt">
@@ -112,9 +117,9 @@
       <div class="grid2" id="nameSelectBox">
         <div><label>Your name</label><select id="rvWho" onchange="pinStep()"></select></div>
       </div>
-      <div id="personalNameBox" style="display:none">
+      <div id="drawNameBox" style="display:none">
         <label>You are</label>
-        <div style="font-size:1.25rem;font-weight:800;color:var(--gold);padding:4px 0 2px;" id="personalName"></div>
+        <div style="font-size:1.25rem;font-weight:800;color:var(--gold);padding:4px 0 2px;" id="drawName"></div>
       </div>
       <div class="pinrow" id="pinBox" style="display:none">
         <label id="pinLabel">Personal PIN</label>
@@ -122,10 +127,13 @@
         <div class="tools">
           <button class="btn-red" id="pinBtn" onclick="reveal()">Reveal my buddy</button>
         </div>
+        <div style="margin-top:8px;text-align:center;">
+          <a href="#" onclick="forgotPin();return false;" style="font-size:.8rem;color:var(--mut);text-decoration:underline;">Forgot your PIN?</a>
+        </div>
       </div>
     </div>
     <div id="rvOut"></div>
-    <div class="note" id="drawNote">Organizer runs the draw once (Backup tab). After that, each person comes here, picks their name and enters their own PIN to see their buddy. Assignments are never listed anywhere on screen.</div>
+    <div class="note" id="drawNote">Each person opens their OWN personal link from the invite email, sets a PIN and sees only their buddy. Assignments are never listed anywhere on screen.</div>
   </div>
 
   <div class="panel" id="p-team">
@@ -162,6 +170,7 @@
 
 <script>
 const BUDGET = 500;
+const ORG_EMAIL = 'himanshu.sejwar@swiggyimnet.in';
 let people = JSON.parse(localStorage.getItem('ss_people') || 'null');
 if (!people) people = [{"name": "Asmita Kamble", "email": "asmita.kamble@scootsy.com"}, {"name": "Shreya Sharma", "email": "shreya.sharma2@scootsy.com"}, {"name": "Amit Bir Singh Chadha", "email": "amit.singhchadha@scootsy.com"}, {"name": "M K Crystal", "email": "crystal.mk@swiggyimnet.in"}, {"name": "Sanket Kumar", "email": "sanket.kumar@scootsy.com"}, {"name": "Sahensha Valli", "email": "s.sahenshavalli1@swiggyimnet.in"}, {"name": "Ajay Alexander", "email": "ajay.alexander@scootsy.com"}, {"name": "Shashanka B Naik", "email": "shashanka.bnaik1@swiggyimnet.in"}, {"name": "Akhil S", "email": "akhil.s_ch@external.swiggyimnet.in"}, {"name": "Divya Singa Kharvi", "email": "divya.dingakharvi_ch@external.swiggyimnet.in"}, {"name": "Narayana Poojitha", "email": "narayana.poojitha_ch@external.swiggyimnet.in"}, {"name": "Chandan D", "email": "chandan.d_ch@external.swiggyimnet.in"}, {"name": "Anand Kuthiala", "email": "anand.kuthiala@swiggyimnet.in"}, {"name": "Nilesh Kumar Tiwari", "email": "nilesh.t_ch@external.swiggyimnet.in"}, {"name": "Anushka Tamta", "email": "anushka.tamta1@scootsy.com"}, {"name": "Abdul Raheman Ashiqui", "email": "abdul.a_ch@external.swiggyimnet.in"}, {"name": "Shubham Raj", "email": "shubham.raj1@scootsy.com"}, {"name": "Diksha Karandikar", "email": "diksha.karandikar@swiggyimnet.in"}, {"name": "Dileep A", "email": "dileep.a@scootsy.com"}, {"name": "Hakimuddin Ogna Wala", "email": "hakimuddin.wala@scootsy.com"}, {"name": "Manthan Subhash Shewale", "email": "manthan.shewale@scootsy.com"}, {"name": "Pooja Priyadarshini", "email": "pooja.priyadarshini@scootsy.com"}, {"name": "Srujan R", "email": "srujan.r@swiggyimnet.in"}, {"name": "Yash Jatin Fredericks", "email": "yash.jatinfredericks@scootsy.com"}, {"name": "Himanshu Sejwar", "email": "himanshu.sejwar@swiggyimnet.in"}, {"name": "Gurucharan R", "email": "gurucharan.r@scootsy.com"}, {"name": "Bharkavi Sundar", "email": "bharkavi.sundar@swiggyimnet.in"}, {"name": "Dheekonda Naga Brahmachari", "email": "dheekonda.b_ch@external.scootsy.com"}, {"name": "Harshit Soni", "email": "harshit.soni_ch@external.scootsy.com"}, {"name": "Megha P Chinnikatti", "email": "meghu.c1_ch@external.scootsy.com"}, {"name": "Hardeep Kaur Dhanoa", "email": "hardeep.dhanoa@swiggyimnet.in"}, {"name": "Ishwinder Singh Chadha", "email": "ishwinder.c@swiggyimnet.in"}, {"name": "Akshay Bhatia", "email": "akshay.bhatia@swiggyimnet.in"}, {"name": "Manali Mathur", "email": "manali.mathur@scootsy.com"}, {"name": "Rishab Jha", "email": "rishab.jha@scootsy.com"}, {"name": "Saloni Vijay", "email": "saloni.vijay1@scootsy.com"}, {"name": "Tanya Choudhary", "email": "tanya.choudhary@swiggyimnet.in"}, {"name": "V Varsha", "email": "v.varsha@swiggyimnet.in"}, {"name": "Abhinav Kumar Singh", "email": "abhinav.s_ch@external.swiggyimnet.in"}, {"name": "Aftab", "email": "aftab.s_ch@external.swiggyimnet.in"}, {"name": "Tusita", "email": "tusita.1@scootsy.com"}, {"name": "Varuni Hulikal Shivaprasad", "email": "varuni.s1@swiggyimnet.in"}, {"name": "Nikhil R A", "email": "nikhil.ra2_ch@external.swiggyimnet.in"}, {"name": "Ritvik", "email": "ritvik.raoalleni@scootsy.com"}];
 let wishes = JSON.parse(localStorage.getItem('ss_wishes') || '{}');
@@ -256,7 +265,7 @@ function renderTeam(){
 }
 
 function addWish(){
-  const k = document.getElementById('wlWho').value;
+  const k = getMyKey() || document.getElementById('wlWho').value;
   if (!k) return alert('Pick your name first');
   const item = document.getElementById('wlItem').value.trim();
   if (!item) return alert('Enter a gift idea');
@@ -269,7 +278,7 @@ function addWish(){
 }
 function delWish(k, i){ wishes[k].splice(i,1); if(!wishes[k].length) delete wishes[k]; save(); renderWish(); renderTeam(); }
 function renderWish(){
-  const k = document.getElementById('wlWho').value;
+  const k = getMyKey() || document.getElementById('wlWho').value;
   const out = document.getElementById('wlOut');
   if (!k){ out.innerHTML = '<div class="empty">Select your name to see your wishlist</div>'; return; }
   const list = wishes[k] || [];
@@ -308,8 +317,19 @@ function runDraw(redo){
   if (redo) pins = {};
   save();
   document.getElementById('redrawBtn').style.display='inline-block';
-  document.getElementById('orgOut').innerHTML = '<div class="note">Draw complete for ' + people.length + ' people. Assignments are private — each person reveals only their own via PIN in the My Secret Santa tab.</div>';
-  document.getElementById('drawNote').innerHTML = 'Draw is done! Pick your name below and set your personal PIN (first time) to see your buddy. Remember your PIN — you will need it every time.';
+  let pinHtml = '<div class="note">Draw complete for ' + people.length + ' people. Assignments are private — each person reveals only their own via PIN.</div>';
+  pinHtml += '<h3 class="mt" style="font-size:.9rem">PIN management (for forgot-PIN requests)</h3>';
+  pinHtml += '<div class="cardlist">';
+  people.forEach((p,i)=>{
+    const k = key(p);
+    pinHtml += '<div class="person"><div class="avatar" style="background:' + avColor(i) + '">' + esc(p.name[0].toUpperCase()) + '</div>' +
+      '<div class="pinfo"><b>' + esc(p.name) + '</b></div>' +
+      (pins[k] && pins[k].set ? '<span class="badge b-gold">PIN set</span><button class="btn-ghost btn-sm" onclick="resetPin(window.atob(\'' + btoa(unescape(encodeURIComponent(k))) + '\'))">Reset PIN</button>' : '<span class="badge b-gray">no PIN yet</span>') +
+      '</div>';
+  });
+  pinHtml += '</div>';
+  document.getElementById('orgOut').innerHTML = pinHtml;
+  document.getElementById('drawNote').innerHTML = 'Draw is done! Everyone opens their own personal link from the invite email, sets a PIN and sees only their buddy.';
   renderOrg();
 }
 
@@ -343,7 +363,7 @@ function reveal(){
     document.getElementById('pinLabel').textContent = 'Enter your personal PIN';
     document.getElementById('pinBtn').textContent = 'Reveal my buddy';
   } else if (pins[k].hash !== hash(pin)){
-    out.innerHTML = '<div class="note" style="border-color:var(--red);color:#ffb3a7">Wrong PIN. Try again.</div>';
+    out.innerHTML = '<div class="note" style="border-color:var(--red);color:#ffb3a7">Wrong PIN. Try again — or use Forgot your PIN below.</div>';
     return;
   }
   const wl = wishes[a.toKey]||[];
@@ -369,6 +389,21 @@ function reveal(){
   confetti();
 }
 
+function forgotPin(){
+  const mk = getMyKey();
+  const who = mk ? (people.find(x=>key(x)===mk)||{}).name : '';
+  const sub = encodeURIComponent('Secret Santa - PIN reset request');
+  const body = encodeURIComponent('Hi! I forgot my Secret Santa PIN.\n\nMy name: ' + (who||'') + '\nMy email: ' + (mk||'') + '\n\nPlease reset my PIN so I can see my gift buddy.');
+  location.href = 'mailto:' + ORG_EMAIL + '?subject=' + sub + '&body=' + body;
+}
+function resetPin(k){
+  if (!pins[k]) { alert('That person has not set a PIN yet.'); return; }
+  const me = people.find(x=>key(x)===k);
+  if (!confirm('Reset PIN for ' + (me?me.name:k) + '? They will set a new one next time.')) return;
+  delete pins[k]; save();
+  alert('PIN reset done for ' + (me?me.name:k) + '. Ask them to open their link and set a new PIN.');
+  renderOrg();
+}
 function exportJSON(){
   const blob = new Blob([JSON.stringify({people,wishes,pairs,pins,budget:BUDGET},null,2)],{type:'application/json'});
   const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='secret_santa_backup.json'; a.click();
@@ -384,14 +419,24 @@ renderTeam(); renderWish(); renderOrg();
 
 (function(){
   const mk = getMyKey();
-  if (!mk) return;
+  if (!mk){
+    document.getElementById('drawSub').textContent = 'ADMIN MODE — no personal link detected. Each team member must open their own ?me= link from the invite email. Participants: use the exact link from your email.';
+    return;
+  }
   const me = people.find(x => key(x) === mk);
-  if (!me){ return; }
+  if (!me){
+    document.getElementById('drawSub').textContent = 'This personal link does not match any team member. Please use the exact link from your invite email.';
+    return;
+  }
   document.getElementById('nameSelectBox').style.display = 'none';
+  document.getElementById('drawNameBox').style.display = 'block';
+  document.getElementById('drawName').textContent = me.name;
+  document.getElementById('wishSelectBox').style.display = 'none';
   document.getElementById('personalNameBox').style.display = 'block';
   document.getElementById('personalName').textContent = me.name;
   document.getElementById('wlWho').value = mk;
   renderWish();
+  document.getElementById('wishSub').textContent = 'Welcome ' + me.name + '! Add gifts you would love. Budget is Rs 500.';
   document.getElementById('drawSub').textContent = 'Welcome ' + me.name + '! Enter your personal PIN to see who you are gifting. Only YOUR assignment is shown.';
   if (typeof pinStep === 'function') pinStep();
 })();
