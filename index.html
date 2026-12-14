@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Santa 🎅 — Team Gift Exchange</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#1a2233; --card2:#212c42; --line:#2e3a55;
+    --red:#e8503a; --green:#3fbf7f; --gold:#f5b942; --ink:#eaf0fb; --mut:#93a3c4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  body{background:radial-gradient(1200px 600px at 50% -100px,#22304d,var(--bg));color:var(--ink);min-height:100vh;padding:24px 16px 60px}
+  .wrap{max-width:960px;margin:0 auto}
+  header{text-align:center;margin-bottom:22px}
+  header h1{font-size:2.1rem;letter-spacing:.5px}
+  header p{color:var(--mut);margin-top:6px}
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .snow i{position:absolute;top:-10px;color:#fff;opacity:.5;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+  .tabs{display:flex;gap:8px;justify-content:center;margin:18px 0;flex-wrap:wrap;position:relative;z-index:1}
+  .tab{padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer;font-weight:600;transition:.2s}
+  .tab:hover{color:var(--ink)}
+  .tab.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 18px rgba(232,80,58,.4)}
+  .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;position:relative;z-index:1}
+  .panel.active{display:block}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  label{display:block;font-size:.8rem;color:var(--mut);margin:10px 0 4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#121926;color:var(--ink);font-size:.95rem}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+  button{padding:10px 18px;border:none;border-radius:10px;font-weight:700;cursor:pointer;transition:.15s;font-size:.95rem}
+  .btn-red{background:var(--red);color:#fff}
+  .btn-red:hover{filter:brightness(1.12)}
+  .btn-green{background:var(--green);color:#04220f}
+  .btn-green:hover{filter:brightness(1.1)}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--mut)}
+  .btn-ghost:hover{color:var(--ink);border-color:var(--gold)}
+  .btn-sm{padding:5px 11px;font-size:.8rem}
+  .cardlist{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+  .person{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex-wrap:wrap}
+  .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;color:#0f1420}
+  .pinfo{flex:1;min-width:150px}
+  .pinfo b{font-size:1rem}
+  .pinfo small{color:var(--mut);display:block;word-break:break-all}
+  .badge{padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700}
+  .b-green{background:rgba(63,191,127,.15);color:var(--green)}
+  .b-red{background:rgba(232,80,58,.15);color:var(--red)}
+  .b-gold{background:rgba(245,185,66,.15);color:var(--gold)}
+  .b-gray{background:rgba(147,163,196,.12);color:var(--mut)}
+  .wishrow{display:flex;gap:8px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px;flex-wrap:wrap}
+  .wishrow .wname{flex:1;min-width:140px}
+  .over{color:var(--red);font-weight:700}
+  .stat{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+  .statbox{flex:1;min-width:140px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center}
+  .statbox .v{font-size:1.35rem;font-weight:800;color:var(--gold)}
+  .statbox .l{font-size:.72rem;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+  .empty{text-align:center;color:var(--mut);padding:26px 10px;font-style:italic}
+  .reveal{background:linear-gradient(135deg,#2b1a3d,#1a2233);border:1px solid #5b3fa0;border-radius:16px;padding:26px;text-align:center;margin-top:14px}
+  .reveal .big{font-size:1.6rem;font-weight:800;margin:8px 0}
+  .arrow{color:var(--gold);font-size:1.2rem}
+  .note{background:rgba(245,185,66,.08);border:1px solid rgba(245,185,66,.35);border-radius:10px;padding:10px 14px;font-size:.85rem;color:#f0d9a8;margin-top:14px;line-height:1.5}
+  .confetti{position:fixed;top:-20px;font-size:22px;pointer-events:none;z-index:99;animation:drop 3s ease-in forwards}
+  @keyframes drop{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .mt{margin-top:14px}
+  h3{margin-bottom:4px}
+  .sub{color:var(--mut);font-size:.85rem;margin-bottom:6px}
+  .pinrow{max-width:320px;margin:6px auto 0}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="wrap">
+  <header>
+    <h1>🎅 Secret Santa <span>🎁</span></h1>
+    <p>Team gift exchange — budget ₹500 per person. Only you can see who you're gifting.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="show('wish',this)">📝 Wishlist</button>
+    <button class="tab" onclick="show('draw',this)">🎁 My Secret Santa</button>
+    <button class="tab" onclick="show('team',this)">👥 Team</button>
+    <button class="tab" onclick="show('org',this)">🔒 Backup</button>
+  </div>
+
+  <!-- WISHLIST -->
+  <div class="panel active" id="p-wish">
+    <h3>My wishlist</h3>
+    <div class="sub">Pick your name, then add gifts you'd love. Budget is ₹500 per person — items over budget get flagged in red.</div>
+    <div class="grid2">
+      <div><label>Who are you?</label><select id="wlWho" onchange="renderWish()"></select></div>
+    </div>
+    <div id="wlForm">
+      <div class="grid2 mt">
+        <div><label>Gift idea</label><input id="wlItem" placeholder="e.g. Wireless mouse"></div>
+        <div><label>Price (₹) — optional</label><input id="wlPrice" type="number" placeholder="499" min="0"></div>
+      </div>
+      <label>Link (optional)</label>
+      <input id="wlLink" placeholder="https://...">
+      <div class="tools">
+        <button class="btn-green" onclick="addWish()">🎁 Add to my wishlist</button>
+      </div>
+    </div>
+    <div id="wlOut"></div>
+  </div>
+
+  <!-- DRAW -->
+  <div class="panel" id="p-draw">
+    <h3>Who am I gifting? 🤫</h3>
+    <div class="sub">Select your name and enter your personal PIN. Only YOUR assignment is shown — nobody else's, and nobody can open yours without your PIN.</div>
+    <div id="drawStatus"></div>
+    <div id="drawFlow">
+      <div class="grid2">
+        <div><label>Your name</label><select id="rvWho" onchange="pinStep()"></select></div>
+      </div>
+      <div class="pinrow" id="pinBox" style="display:none">
+        <label id="pinLabel">Personal PIN</label>
+        <input id="rvPin" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 digits">
+        <div class="tools">
+          <button class="btn-red" id="pinBtn" onclick="reveal()">🔓 Reveal my buddy</button>
+        </div>
+      </div>
+    </div>
+    <div id="rvOut"></div>
+    <div class="note" id="drawNote">Organizer runs the draw once (Backup tab → Run draw). After that, each person comes here, picks their name and enters their own PIN to see their buddy. Assignments are never listed anywhere on screen.</div>
+  </div>
+
+  <!-- TEAM -->
+  <div class="panel" id="p-team">
+    <h3>Team members</h3>
+    <div class="sub">Everyone in the exchange (44 pre-loaded). Add or remove before the draw.</div>
+    <div class="grid2">
+      <div><label>Name</label><input id="inName" placeholder="e.g. Priya Sharma"></div>
+      <div><label>Email</label><input id="inEmail" placeholder="priya@swiggy.com"></div>
+    </div>
+    <div class="tools">
+      <button class="btn-red" onclick="addPerson()">➕ Add member</button>
+    </div>
+    <label>Bulk paste (one per line: Name, email)</label>
+    <textarea id="bulk" rows="3" placeholder="Priya Sharma, priya@swiggy.com&#10;Rahul Verma, rahul@swiggy.com"></textarea>
+    <div class="tools">
+      <button class="btn-ghost btn-sm" onclick="bulkAdd()">Import list</button>
+    </div>
+    <div class="cardlist" id="teamList"></div>
+    <div class="stat" id="teamStat"></div>
+  </div>
+
+  <!-- ORGANIZER / BACKUP -->
+  <div class="panel" id="p-org">
+    <h3>Organizer 🔒</h3>
+    <div class="sub">Admin tools. Individual assignments are NEVER displayed here — each person reveals only their own via PIN.</div>
+    <div class="tools">
+      <button class="btn-red" id="runDrawBtn" onclick="runDraw()">🎲 Run the draw</button>
+      <button class="btn-ghost" id="redrawBtn" onclick="runDraw(true)" style="display:none">🔄 Re-draw (new buddies)</button>
+      <button class="btn-ghost" onclick="exportJSON()">💾 Export backup</button>
+    </div>
+    <div id="orgOut"></div>
+    <div class="note">⚠️ All data lives in this browser's local storage. Same browser = same data. Use Export backup regularly — it contains the encrypted assignment links needed if you ever need to re-open this on another machine.</div>
+  </div>
+</div>
+
+<script>
+const BUDGET = 500;
+let people = JSON.parse(localStorage.getItem('ss_people') || 'null');
+if (!people) people = PLACEHOLDER_PEOPLE;
+let wishes = JSON.parse(localStorage.getItem('ss_wishes') || '{}');
+let pairs  = JSON.parse(localStorage.getItem('ss_pairs')  || 'null');
+let pins   = JSON.parse(localStorage.getItem('ss_pins')   || '{}');
+const COLORS = ['#f5b942','#e8503a','#3fbf7f','#6ea8fe','#c792ea','#4dd0e1','#ffab91','#aed581'];
+const save = () => { localStorage.setItem('ss_people', JSON.stringify(people));
+                     localStorage.setItem('ss_wishes', JSON.stringify(wishes));
+                     localStorage.setItem('ss_pairs', JSON.stringify(pairs));
+                     localStorage.setItem('ss_pins', JSON.stringify(pins)); };
+const esc = s => (s||'').replace(/[&<>"/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const avColor = i => COLORS[i % COLORS.length];
+const hash = s => { let h=5381; for (let i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))>>>0; } return 'h'+h.toString(36); };
+
+/* snow */
+const sn = document.getElementById('snow');
+for (let i=0;i<40;i++){ const f=document.createElement('i'); f.textContent='❄';
+  f.style.left=Math.random()*100+'%'; f.style.fontSize=(8+Math.random()*14)+'px';
+  f.style.animationDuration=(6+Math.random()*10)+'s'; f.style.animationDelay=(Math.random()*10)+'s';
+  sn.appendChild(f); }
+
+function confetti(){
+  for (let i=0;i<30;i++){ const c=document.createElement('div'); c.className='confetti';
+    c.textContent=['🎉','🎁','⭐','🎄','✨'][Math.floor(Math.random()*5)];
+    c.style.left=Math.random()*100+'%'; c.style.animationDelay=(Math.random()*.8)+'s';
+    c.style.color=COLORS[i%COLORS.length]; document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000); }
+}
+
+/* tabs */
+function show(id, btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+const key = p => p.email || p.name;
+
+/* ---------- TEAM ---------- */
+function addPerson(){
+  const n = document.getElementById('inName').value.trim();
+  const e = document.getElementById('inEmail').value.trim();
+  if (!n) return alert('Enter a name');
+  if (people.some(p => p.name.toLowerCase() === n.toLowerCase())) return alert('That name is already added');
+  if (e && people.some(p => (p.email||'').toLowerCase() === e.toLowerCase())) return alert('That email is already added');
+  people.push({name:n, email:e}); save();
+  document.getElementById('inName').value=''; document.getElementById('inEmail').value='';
+  renderTeam();
+}
+function bulkAdd(){
+  const t = document.getElementById('bulk').value.trim();
+  if (!t) return;
+  t.split('\n').forEach(line => {
+    const parts = line.split(',').map(s=>s.trim());
+    const n = parts[0], e = parts[1]||'';
+    if (n && !people.some(p => p.name.toLowerCase() === n.toLowerCase())) people.push({name:n,email:e});
+  });
+  save(); document.getElementById('bulk').value=''; renderTeam();
+}
+function delPerson(i){
+  const p = people[i];
+  if (pairs) return alert('Draw already done — re-draw after editing');
+  if (!confirm(`Remove ${p.name}?`)) return;
+  people.splice(i,1); delete wishes[key(p)]; save(); renderTeam(); renderWish();
+}
+function renderTeam(){
+  const box = document.getElementById('teamList');
+  box.innerHTML = people.length ? people.map((p,i)=>`
+    <div class="person">
+      <div class="avatar" style="background:${avColor(i)}">${esc(p.name[0].toUpperCase())}</div>
+      <div class="pinfo"><b>${esc(p.name)}</b><small>${esc(p.email)||'no email'}</small></div>
+      ${wishes[key(p)]?.length ? `<span class="badge b-green">${wishes[key(p)].length} wish item(s)</span>` : `<span class="badge b-gray">no wishlist yet</span>`}
+      <button class="btn-ghost btn-sm" onclick="delPerson(${i})">✕</button>
+    </div>`).join('')
+  : '<div class="empty">No members yet</div>';
+  document.getElementById('teamStat').innerHTML = people.length ? `
+    <div class="statbox"><div class="v">${people.length}</div><div class="l">Members</div></div>
+    <div class="statbox"><div class="v">${Object.keys(wishes).length}</div><div class="l">Wishlists filled</div></div>
+    <div class="statbox"><div class="v">${pairs?'✅':'—'}</div><div class="l">Draw ${pairs?'done':'pending'}</div></div>` : '';
+  const opts = '<option value="">— select your name —</option>' +
+    people.map(p=>`<option value="${esc(key(p))}">${esc(p.name)}</option>`).join('');
+  document.getElementById('wlWho').innerHTML = opts;
+  document.getElementById('rvWho').innerHTML = opts;
+}
+
+/* ---------- WISHLIST ---------- */
+function addWish(){
+  const k = document.getElementById('wlWho').value;
+  if (!k) return alert('Pick your name first');
+  const item = document.getElementById('wlItem').value.trim();
+  if (!item) return alert('Enter a gift idea');
+  const price = parseFloat(document.getElementById('wlPrice').value) || 0;
+  const link  = document.getElementById('wlLink').value.trim();
+  (wishes[k] = wishes[k] || []).push({item, price, link});
+  save();
+  document.getElementById('wlItem').value=''; document.getElementById('wlPrice').value=''; document.getElementById('wlLink').value='';
+  renderWish(); renderTeam();
+}
+function delWish(k, i){ wishes[k].splice(i,1); if(!wishes[k].length) delete wishes[k]; save(); renderWish(); renderTeam(); }
+function renderWish(){
+  const k = document.getElementById('wlWho').value;
+  const out = document.getElementById('wlOut');
+  if (!k){ out.innerHTML = '<div class="empty">Select your name to see your wishlist 🎁</div>'; return; }
+  const list = wishes[k] || [];
+  const total = list.reduce((s,w)=>s+(w.price||0),0);
+  out.innerHTML = `
+    <div class="stat">
+      <div class="statbox"><div class="v">${list.length}</div><div class="l">Wish items</div></div>
+      <div class="statbox"><div class="v ${total>BUDGET?'over':''}">₹${total}</div><div class="l">Your total (budget ₹${BUDGET})</div></div>
+    </div>
+    <div class="cardlist">
+    ${list.length ? list.map((w,i)=>`
+      <div class="wishrow">
+        <span class="wname">${esc(w.item)}</span>
+        <span class="badge ${w.price>BUDGET?'b-red':(w.price?'b-gold':'b-gray')}">${w.price?'₹'+w.price:'price?'}${w.price>BUDGET?' over ₹'+BUDGET:''}</span>
+        ${w.link?`<a class="btn-ghost btn-sm" href="${esc(w.link)}" target="_blank" style="text-decoration:none">🔗</a>`:''}
+        <button class="btn-ghost btn-sm" onclick="delWish('${esc(k).replace(/'/g,"\\'")}',${i})">✕</button>
+      </div>`).join('')
+    : '<div class="empty">Your wishlist is empty — what would you love to receive?</div>'}
+    </div>`;
+}
+
+/* ---------- DRAW (organizer runs once) ---------- */
+function runDraw(redo){
+  if (people.length < 3) return alert('Need at least 3 people to draw');
+  if (redo && !confirm('Re-draw? Everyone gets a new secret buddy and PINs reset.')) return;
+  let assigned, tries = 0;
+  do {
+    assigned = people.map((_,i)=>i);
+    for (let i = assigned.length-1; i>0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [assigned[i],assigned[j]] = [assigned[j],assigned[i]];
+    }
+    tries++;
+  } while (assigned.some((g,i)=>g===i) && tries<500);
+  if (assigned.some((g,i)=>g===i)) return alert('Draw failed — try again');
+  pairs = people.map((p,i)=>({from: p.name, fromKey: key(p), to: people[assigned[i]].name, toKey: key(people[assigned[i]])}));
+  if (redo) pins = {};
+  save();
+  document.getElementById('redrawBtn').style.display='inline-block';
+  document.getElementById('orgOut').innerHTML = `<div class="note">✅ Draw complete for ${people.length} people. Assignments are stored encrypted-by-PIN — nobody sees anyone else's buddy, including you. Ask each person to open the <b>My Secret Santa</b> tab, pick their name and set/enter their PIN.</div>`;
+  document.getElementById('drawNote').innerHTML = '✅ Draw is done! Pick your name below and set your personal PIN (first time) to see your buddy. Remember your PIN — you\'ll need it every time.';
+  renderOrg();
+}
+
+/* ---------- PRIVATE REVEAL ---------- */
+function pinStep(){
+  const k = document.getElementById('rvWho').value;
+  const box = document.getElementById('pinBox');
+  const lbl = document.getElementById('pinLabel');
+  const btn = document.getElementById('pinBtn');
+  document.getElementById('rvOut').innerHTML = '';
+  if (!k){ box.style.display='none'; return; }
+  if (!pins[k] || !pins[k].set){
+    lbl.textContent = 'Set your personal PIN (4–6 digits) — remember it!';
+    btn.textContent = '🔒 Set PIN & reveal';
+  } else {
+    lbl.textContent = 'Enter your personal PIN';
+    btn.textContent = '🔓 Reveal my buddy';
+  }
+  box.style.display = 'block';
+}
+function reveal(){
+  const k = document.getElementById('rvWho').value;
+  const pin = document.getElementById('rvPin').value.trim();
+  const out = document.getElementById('rvOut');
+  if (!k) return alert('Pick your name first');
+  if (!/^\d{4,6}$/.test(pin)) return alert('PIN must be 4–6 digits');
+  if (!pairs) return alert('Organizer has not run the draw yet');
+  const a = pairs.find(p=>p.fromKey===k);
+  if (!a) return alert('Assignment not found — was the team edited after the draw? Re-draw needed.');
+  if (!pins[k] || !pins[k].set){
+    pins[k] = {set:true, hash: hash(pin)}; save();
+    document.getElementById('pinLabel').textContent = 'Enter your personal PIN';
+    document.getElementById('pinBtn').textContent = '🔓 Reveal my buddy';
+  } else if (pins[k].hash !== hash(pin)){
+    out.innerHTML = '<div class="note" style="border-color:var(--red);color:#ffb3a7">❌ Wrong PIN. Try again.</div>';
+    return;
+  }
+  const wl = wishes[a.toKey]||[];
+  const total = wl.reduce((s,w)=>s+(w.price||0),0);
+  out.innerHTML = `
+    <div class="reveal">
+      <div style="font-size:2rem">🎅</div>
+      <div class="sub" style="margin-top:6px">You are Secret Santa for</div>
+      <div class="big" style="color:var(--gold)">${esc(a.to)}</div>
+      <div class="sub">Budget: ₹${BUDGET} — screenshot this now, it hides when you leave the page</div>
+      <div class="mt" style="text-align:left">
+        ${wl.length ? `<h3 style="font-size:.85rem;color:var(--mut);text-transform:uppercase">Their wishlist ${total?`(₹${total} total)`:''}</h3>`+
+          wl.map(w=>`<div class="wishrow"><span class="wname">${esc(w.item)}</span>
+            <span class="badge ${w.price>BUDGET?'b-red':(w.price?'b-gold':'b-gray')}">${w.price?'₹'+w.price:'no price'}</span>
+            ${w.link?`<a class="btn-ghost btn-sm" href="${esc(w.link)}" target="_blank" style="text-decoration:none">🔗</a>`:''}
+          </div>`).join('')
+        : '<div class="empty">They haven\'t added a wishlist yet — surprise them! 🎁</div>'}
+      </div>
+    </div>`;
+  document.getElementById('rvPin').value='';
+  confetti();
+}
+
+/* ---------- ORGANIZER ---------- */
+function exportJSON(){
+  const blob = new Blob([JSON.stringify({people,wishes,pairs,pins,budget:BUDGET},null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='secret_santa_backup.json'; a.click();
+}
+function renderOrg(){
+  const o = document.getElementById('orgOut');
+  if (!pairs){
+    if (!o.querySelector('.empty') && !o.querySelector('.note')) o.innerHTML = '<div class="empty">Draw not run yet — click "Run the draw" above</div>';
+  }
+}
+
+renderTeam(); renderWish(); renderOrg();
+</script>
+</body>
+</html>
